@@ -3,45 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clubhouse Automation Tools — Developed by Kannan</title>
+  <title>Clubhouse Automation — Developed by Kannan</title>
   <style>
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #e3f2fd;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #e3f2fd;
       color: #0d47a1;
       text-align: center;
-      padding: 30px;
+      padding: 40px;
     }
     h1 {
       color: #01579b;
-      font-size: 2em;
-      margin-bottom: 10px;
-    }
-    h2 {
-      color: #0277bd;
     }
     .card {
       background: white;
       border-radius: 15px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-      max-width: 700px;
-      margin: 40px auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
       padding: 30px;
-    }
-    input, select {
-      width: 80%;
-      padding: 10px;
-      margin: 10px 0;
-      border: 1px solid #90caf9;
-      border-radius: 8px;
-      outline: none;
+      max-width: 600px;
+      margin: 20px auto;
     }
     button {
       background-color: #0288d1;
       color: white;
       border: none;
-      padding: 12px 24px;
-      font-size: 1em;
+      padding: 12px 22px;
+      margin: 6px;
       border-radius: 8px;
       cursor: pointer;
       transition: 0.3s;
@@ -49,94 +36,108 @@
     button:hover {
       background-color: #0277bd;
     }
-    .hidden {
-      display: none;
+    input {
+      padding: 10px;
+      width: 60%;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid #90caf9;
+    }
+    img {
+      border-radius: 50%;
+      width: 120px;
+      height: 120px;
+      margin-top: 10px;
+      object-fit: cover;
     }
     pre {
-      text-align: left;
-      background: #f0f8ff;
-      padding: 15px;
+      background: #f1f8e9;
       border-radius: 10px;
+      padding: 15px;
+      text-align: left;
       overflow-x: auto;
-      max-width: 90%;
-      margin: 20px auto;
-      color: #01579b;
-      font-size: 0.9em;
     }
   </style>
 </head>
 <body>
-  <h1>🎧 Clubhouse Automation Tools</h1>
+
+  <h1>🎧 Welcome — Clubhouse Automation Tools</h1>
   <p>Developed by <b>Kannan</b></p>
 
   <div class="card">
-    <h2>Enter or Upload Your Token</h2>
-    <input type="text" id="token" placeholder="Paste your Clubhouse Token here">
-    <br>
+    <h2>Profile Control Panel</h2>
 
-    <h3>Select an Operation</h3>
-    <select id="operation" onchange="showOperationFields()">
-      <option value="">-- Choose an option --</option>
-      <option value="update_name">Update Name</option>
-      <option value="update_alias">Update Alias Name</option>
-      <option value="update_username">Update Username</option>
-      <option value="change_phone">Change Phone Number</option>
-      <option value="download_profile">Download Profile Info</option>
-    </select>
+    <input type="text" id="username" placeholder="Enter Clubhouse username or ID" />
+    <br><br>
+    <button onclick="fetchProfile()">📥 Download Profile Info</button>
+    <button onclick="downloadTxt()">💾 Save as TXT</button>
+    <hr>
+    <button onclick="updateName()">📝 Update Name</button>
+    <button onclick="updateAlias()">🧩 Update Alias Name</button>
+    <button onclick="removeAlias()">❌ Remove Alias</button>
+    <button onclick="updateUser()">🔄 Update Username</button>
+    <button onclick="changePhone()">📱 Change Phone</button>
 
-    <div id="update_name" class="hidden">
-      <input type="text" id="new_name" placeholder="Enter your new name">
-      <button onclick="performAction('update_name')">Update Name</button>
-    </div>
-
-    <div id="update_alias" class="hidden">
-      <input type="text" id="new_alias" placeholder="Enter new alias name">
-      <button onclick="performAction('update_alias')">Update Alias</button>
-    </div>
-
-    <div id="update_username" class="hidden">
-      <input type="text" id="new_username" placeholder="Enter new username">
-      <button onclick="performAction('update_username')">Update Username</button>
-    </div>
-
-    <div id="change_phone" class="hidden">
-      <input type="text" id="phone_number" placeholder="Enter new phone number">
-      <input type="text" id="verification_code" placeholder="Enter OTP (after receiving)">
-      <button onclick="performAction('change_phone')">Change Phone</button>
-    </div>
-
-    <div id="download_profile" class="hidden">
-      <input type="text" id="search_user" placeholder="Enter username to fetch profile">
-      <button onclick="performAction('download_profile')">Download Profile</button>
-    </div>
-
-    <div id="output"></div>
+    <div id="profile"></div>
   </div>
 
-  <footer>© 2025 — Clubhouse Automation Tools by Kannan</footer>
-
   <script>
-    function showOperationFields() {
-      const selected = document.getElementById('operation').value;
-      document.querySelectorAll('.hidden').forEach(div => div.style.display = 'none');
-      if (selected) document.getElementById(selected).style.display = 'block';
+    const API_URL = "https://www.clubhouseapi.com/api/";
+    const DEFAULT_TOKEN = "ac00e6e71f99fde1b7780229f7022000e493605d";
+    let profileData = {};
+
+    function fetchProfile() {
+      const user = document.getElementById("username").value.trim();
+      if (!user) return alert("Please enter a username or ID!");
+
+      fetch(`${API_URL}get_profile?username=${user}`, {
+        headers: { "Authorization": DEFAULT_TOKEN }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (!data.user_profile) {
+          alert("User not found or invalid.");
+          return;
+        }
+        profileData = data.user_profile;
+        document.getElementById("profile").innerHTML = `
+          <img src="${profileData.photo_url}" alt="Profile Picture" />
+          <h3>${profileData.name}</h3>
+          <p><b>Username:</b> ${profileData.username}</p>
+          <p><b>Bio:</b> ${profileData.bio || "N/A"}</p>
+          <p><b>Followers:</b> ${profileData.num_followers}</p>
+          <p><b>Following:</b> ${profileData.num_following}</p>
+        `;
+      })
+      .catch(err => {
+        console.error(err);
+        alert("Error fetching profile data.");
+      });
     }
 
-    async function performAction(action) {
-      const token = document.getElementById('token').value.trim();
-      const output = document.getElementById('output');
-      if (!token) {
-        output.innerHTML = "<p style='color:red;'>❌ Please enter your token first.</p>";
-        return;
-      }
-
-      // Mock endpoint for now (replace with backend Flask API later)
-      output.innerHTML = `<p>⏳ Processing <b>${action}</b>...</p>`;
-
-      setTimeout(() => {
-        output.innerHTML = `<p style="color:green;">✅ ${action.replace('_', ' ')} completed successfully (demo mode)</p>`;
-      }, 1200);
+    function downloadTxt() {
+      if (!profileData.name) return alert("No profile loaded yet!");
+      const content = `
+Name: ${profileData.name}
+Username: ${profileData.username}
+Bio: ${profileData.bio || "N/A"}
+Followers: ${profileData.num_followers}
+Following: ${profileData.num_following}
+Photo URL: ${profileData.photo_url}
+      `;
+      const blob = new Blob([content], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${profileData.username}_profile.txt`;
+      a.click();
     }
+
+    // Dummy update actions (placeholders for backend logic)
+    function updateName() { alert("🔧 Update Name — Coming soon!"); }
+    function updateAlias() { alert("🧩 Update Alias Name — Coming soon!"); }
+    function removeAlias() { alert("❌ Remove Alias Name — Coming soon!"); }
+    function updateUser() { alert("🔄 Update Username — Coming soon!"); }
+    function changePhone() { alert("📱 Change Phone — Coming soon!"); }
   </script>
 </body>
 </html>
